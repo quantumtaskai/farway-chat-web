@@ -1,27 +1,63 @@
 <template>
-  <div class="chat-panel flex flex-col h-full bg-gray-50 modern-typography">
+  <div class="chat-panel flex flex-col h-full bg-gradient-to-b from-gray-50/80 to-white/60 modern-typography">
     <!-- Messages Area -->
-    <div 
+    <div
       ref="messagesContainer"
-      class="messages-area flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar"
+      class="messages-area flex-1 overflow-y-auto p-4 custom-scrollbar"
     >
-      <TransitionGroup name="message" tag="div">
+      <!-- Virtual Scrolling for large message lists -->
+      <div v-if="shouldUseVirtualScroll" ref="virtualScrollContainer" class="h-full">
         <div
-          v-for="message in chatStore.messages"
-          :key="message.id"
-          class="message-wrapper"
+          :style="{
+            height: `${virtualizer.getTotalSize()}px`,
+            width: '100%',
+            position: 'relative',
+          }"
         >
-          <MessageBubble :message="message" :business="business" />
+          <div
+            v-for="virtualRow in virtualizer.getVirtualItems()"
+            :key="virtualRow.index"
+            :style="{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: `${virtualRow.size}px`,
+              transform: `translateY(${virtualRow.start}px)`,
+            }"
+            class="message-wrapper mb-4"
+          >
+            <MessageBubble
+              :message="chatStore.messages[virtualRow.index]"
+              :business="business"
+              v-memo="[chatStore.messages[virtualRow.index].id, chatStore.messages[virtualRow.index].content]"
+            />
+          </div>
         </div>
-      </TransitionGroup>
+      </div>
+
+      <!-- Regular rendering for small message lists -->
+      <div v-else class="space-y-4">
+        <TransitionGroup name="message" tag="div">
+          <div
+            v-for="message in chatStore.messages"
+            :key="message.id"
+            class="message-wrapper"
+            v-memo="[message.id, message.content, message.timestamp]"
+          >
+            <MessageBubble :message="message" :business="business" />
+          </div>
+        </TransitionGroup>
+      </div>
       
       <!-- Typing Indicator -->
       <div v-if="chatStore.isTyping" class="flex justify-start">
-        <div class="bg-white border border-gray-200 rounded-2xl px-4 py-3 max-w-xs shadow-sm">
-          <div class="flex items-center space-x-2">
-            <div class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
-              <svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.09 0 2.14-.18 3.12-.5l5.88 1.92-1.92-5.88c.32-.98.5-2.03.5-3.12 0-5.52-4.48-10-10-10z"/>
+        <div class="bg-white/90 rounded-2xl px-4 py-3 max-w-xs border border-gray-200/40 animate-pulse">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center border border-primary-200">
+              <!-- Modern AI Assistant Icon for typing indicator -->
+              <svg class="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
               </svg>
             </div>
             <div class="typing-dots">
@@ -41,7 +77,7 @@
           v-for="action in quickActions"
           :key="action.id"
           @click="sendQuickAction(action.message)"
-          class="px-3 py-1 text-sm bg-white border border-gray-200 rounded-full hover:bg-gray-50 transition-colors"
+          class="px-3 py-1.5 text-xs bg-white/80 border border-gray-200/40 rounded-full hover:bg-white/90 transition-all duration-200 font-medium text-gray-700 hover:text-gray-900"
         >
           {{ action.label }}
         </button>
@@ -49,31 +85,32 @@
     </div>
 
     <!-- Input Area -->
-    <div class="input-area bg-white border-t border-gray-200 p-4">
+    <div class="input-area bg-white/85 border-t border-gray-200/40 p-4">
       <!-- Voice Status -->
-      <div v-if="chatStore.isListening" class="mb-3">
-        <div class="flex items-center justify-center space-x-2 text-sm text-blue-600">
+      <div v-if="chatStore.isListening" class="mb-2">
+        <div class="flex items-center justify-center space-x-2 text-xs text-blue-600">
           <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
           <span>Listening... Speak now</span>
         </div>
       </div>
 
       <!-- Input Row -->
-      <div class="flex items-end space-x-3">
+      <div class="flex items-end space-x-2">
         <!-- Voice Button -->
         <button
           @click="toggleVoiceInput"
           :disabled="!voiceSupported"
-          class="flex-shrink-0 p-3 rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="flex-shrink-0 p-2 rounded-lg transition-all duration-200 focus:outline-none bg-white/80 hover:bg-white/90 border border-gray-200/40"
           :class="voiceButtonClasses"
           :title="voiceButtonTitle"
         >
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <path v-if="!chatStore.isListening" d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/>
-            <path v-if="!chatStore.isListening" d="M19 10v1a7 7 0 0 1-14 0v-1"/>
-            <path v-if="!chatStore.isListening" d="M12 19v3"/>
-            <path v-if="!chatStore.isListening" d="M8 23h8"/>
-            <path v-if="chatStore.isListening" d="M6 6h12v12H6z"/>
+          <!-- Modern Microphone Icon -->
+          <svg v-if="!chatStore.isListening" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+          </svg>
+          <!-- Stop Recording Icon -->
+          <svg v-else class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 6h12v12H6z"/>
           </svg>
         </button>
 
@@ -81,15 +118,17 @@
         <button
           @click="toggleMuteAgent"
           :disabled="!voiceSupported"
-          class="flex-shrink-0 p-3 rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="flex-shrink-0 p-2 rounded-lg transition-all duration-200 focus:outline-none bg-white/80 hover:bg-white/90 border border-gray-200/40"
           :class="muteButtonClasses"
           :title="muteButtonTitle"
         >
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <!-- Speaker On Icon -->
-            <path v-if="!isMuted" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-            <!-- Speaker Off (Muted) Icon -->
-            <path v-if="isMuted" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+          <!-- Modern Speaker On Icon -->
+          <svg v-if="!isMuted" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          </svg>
+          <!-- Modern Speaker Off (Muted) Icon -->
+          <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v3m0 4v2c0 .891-1.077 1.337-1.707.707L5.586 15M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
           </svg>
         </button>
 
@@ -104,7 +143,7 @@
             @focus="emit('inputFocus')"
             placeholder="Type your message or use the microphone..."
             rows="1"
-            class="w-full px-4 py-3 border border-gray-300 rounded-2xl resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            class="w-full px-4 py-3 bg-white/90 border border-gray-200/40 rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-primary-400/40 focus:border-primary-300/50 transition-all duration-200 placeholder:text-gray-500 text-gray-800 text-sm gpu-accelerated"
             :class="{ 'pr-12': inputMessage.trim() }"
             :disabled="chatStore.isTyping"
           ></textarea>
@@ -122,12 +161,13 @@
         <button
           @click="sendMessage"
           :disabled="!canSend"
-          class="flex-shrink-0 p-3 rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="flex-shrink-0 p-2 rounded-lg transition-all duration-200 focus:outline-none bg-white/80 hover:bg-white/90 border border-gray-200/40"
           :class="sendButtonClasses"
           title="Send message"
         >
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          <!-- Modern Send Icon -->
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
           </svg>
         </button>
       </div>
@@ -142,9 +182,11 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useChatStore } from '@/stores/chat'
 import { useContentStore } from '@/stores/content'
 import { useVoice } from '@/composables/useVoice'
+import { debounce } from '@/composables/useDebounce'
 import { openOSCalendar } from '@/utils/calendarUtils'
 import type { BusinessConfig } from '@/types'
 import MessageBubble from './MessageBubble.vue'
@@ -175,11 +217,22 @@ const {
 
 // Refs
 const messagesContainer = ref<HTMLElement>()
+const virtualScrollContainer = ref<HTMLElement>()
 const textInput = ref<HTMLTextAreaElement>()
 
 // State
 const inputMessage = ref('')
 const showQuickActions = ref(true)
+
+// Virtual Scrolling Setup
+const shouldUseVirtualScroll = computed(() => chatStore.messages.length > 20)
+
+const virtualizer = useVirtualizer({
+  count: () => chatStore.messages.length,
+  getScrollElement: () => virtualScrollContainer.value,
+  estimateSize: () => 120, // Estimated message height
+  overscan: 5, // Render 5 extra items outside viewport
+})
 
 // Quick action suggestions
 const quickActions = computed(() => [
@@ -197,15 +250,15 @@ const canSend = computed(() => {
 })
 
 const voiceButtonClasses = computed(() => ({
-  'bg-red-500 text-white shadow-lg': chatStore.isListening,
-  'bg-blue-500 text-white hover:bg-blue-600': !chatStore.isListening && voiceSupported.value,
-  'bg-gray-300 text-gray-500 cursor-not-allowed': !voiceSupported.value,
+  'bg-gradient-to-r from-red-500 to-red-600 text-white shadow-glow animate-glow': chatStore.isListening,
+  'bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700': !chatStore.isListening && voiceSupported.value,
+  'bg-gray-300/50 text-gray-400 cursor-not-allowed': !voiceSupported.value,
   'animate-pulse': chatStore.isListening
 }))
 
 const sendButtonClasses = computed(() => ({
-  'bg-blue-500 text-white hover:bg-blue-600': canSend.value,
-  'bg-gray-300 text-gray-500 cursor-not-allowed': !canSend.value
+  'bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700': canSend.value,
+  'bg-gray-300/50 text-gray-400 cursor-not-allowed': !canSend.value
 }))
 
 const voiceButtonTitle = computed(() => {
@@ -214,9 +267,9 @@ const voiceButtonTitle = computed(() => {
 })
 
 const muteButtonClasses = computed(() => ({
-  'bg-red-500 text-white shadow-lg': isMuted.value,
-  'bg-gray-500 text-white hover:bg-gray-600': !isMuted.value && voiceSupported.value,
-  'bg-gray-300 text-gray-500 cursor-not-allowed': !voiceSupported.value
+  'bg-gradient-to-r from-red-500 to-red-600 text-white shadow-glow': isMuted.value,
+  'bg-gradient-to-r from-gray-500 to-gray-600 text-white hover:from-gray-600 hover:to-gray-700': !isMuted.value && voiceSupported.value,
+  'bg-gray-300/50 text-gray-400 cursor-not-allowed': !voiceSupported.value
 }))
 
 const muteButtonTitle = computed(() => {
@@ -240,14 +293,18 @@ function handleKeyDown(event: KeyboardEvent) {
   }
 }
 
-function handleInput() {
-  autoResizeTextarea()
-  hideQuickActionsAfterTyping()
-
-  // Emit input focus for widget expansion
+// Debounced functions for performance
+const debouncedHideQuickActions = debounce(hideQuickActionsAfterTyping, 300)
+const debouncedEmitInputFocus = debounce(() => {
   if (inputMessage.value.trim().length > 0) {
     emit('inputFocus')
   }
+}, 150)
+
+function handleInput() {
+  autoResizeTextarea()
+  debouncedHideQuickActions()
+  debouncedEmitInputFocus()
 }
 
 function autoResizeTextarea() {
@@ -351,7 +408,13 @@ async function toggleVoiceInput() {
 
 function scrollToBottom() {
   nextTick(() => {
-    if (messagesContainer.value) {
+    if (shouldUseVirtualScroll.value && virtualScrollContainer.value) {
+      // For virtual scrolling, scroll to the last item
+      virtualizer.scrollToIndex(chatStore.messages.length - 1, {
+        align: 'end',
+      })
+    } else if (messagesContainer.value) {
+      // For regular scrolling
       messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
     }
   })

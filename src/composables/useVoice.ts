@@ -151,38 +151,77 @@ export function useVoice() {
         resolve()
         return
       }
-      
-      // Cancel any ongoing speech
-      synthesis.cancel()
-      
-      const utterance = new SpeechSynthesisUtterance(text)
-      
-      // Set options
-      utterance.rate = options.rate || 1.0
-      utterance.pitch = options.pitch || 1.0
-      utterance.volume = options.volume || 1.0
-      utterance.lang = options.lang || 'en-US'
-      
-      // Event handlers
-      utterance.onstart = () => {
-        isSpeaking.value = true
-      }
-      
-      utterance.onend = () => {
-        isSpeaking.value = false
+
+      // Skip empty text
+      if (!text || text.trim().length === 0) {
         resolve()
+        return
       }
-      
-      utterance.onerror = (event) => {
-        isSpeaking.value = false
-        reject(new Error(`Speech synthesis error: ${event.error}`))
+
+      // Cancel any ongoing speech gracefully
+      if (isSpeaking.value) {
+        synthesis.cancel()
+        // Small delay to ensure cancellation completes
+        setTimeout(() => {
+          startSpeech()
+        }, 50)
+      } else {
+        startSpeech()
       }
-      
-      try {
-        synthesis.speak(utterance)
-      } catch (error) {
-        isSpeaking.value = false
-        reject(error)
+
+      function startSpeech() {
+        const utterance = new SpeechSynthesisUtterance(text)
+
+        // Set options
+        utterance.rate = options.rate || 1.0
+        utterance.pitch = options.pitch || 1.0
+        utterance.volume = options.volume || 1.0
+        utterance.lang = options.lang || 'en-US'
+
+        // Event handlers
+        utterance.onstart = () => {
+          isSpeaking.value = true
+        }
+
+        utterance.onend = () => {
+          isSpeaking.value = false
+          resolve()
+        }
+
+        utterance.onerror = (event) => {
+          isSpeaking.value = false
+
+          // Handle different error types gracefully
+          switch (event.error) {
+            case 'interrupted':
+              // This is normal when speech is cancelled, don't treat as error
+              console.log('Speech synthesis interrupted (normal)')
+              resolve()
+              break
+            case 'cancelled':
+              // Also normal when speech is cancelled
+              console.log('Speech synthesis cancelled (normal)')
+              resolve()
+              break
+            case 'not-allowed':
+              reject(new Error('Speech synthesis not allowed. Please check browser permissions.'))
+              break
+            case 'network':
+              reject(new Error('Network error during speech synthesis. Please check your connection.'))
+              break
+            default:
+              // Only reject for actual errors, not interruptions
+              console.warn(`Speech synthesis warning: ${event.error}`)
+              reject(new Error(`Speech synthesis error: ${event.error}`))
+          }
+        }
+
+        try {
+          synthesis.speak(utterance)
+        } catch (error) {
+          isSpeaking.value = false
+          reject(error)
+        }
       }
     })
   }

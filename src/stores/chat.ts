@@ -51,8 +51,14 @@ export const useChatStore = defineStore('chat', () => {
       timestamp: new Date(),
       contentType
     }
-    
+
     messages.value.push(message)
+
+    // Memory management: Keep only last 100 messages to prevent memory leaks
+    if (messages.value.length > 100) {
+      messages.value = messages.value.slice(-100)
+    }
+
     return message
   }
 

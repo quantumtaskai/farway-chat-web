@@ -8,8 +8,9 @@
     >
       <div class="card-content">
         <div class="chat-icon">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.09 0 2.14-.18 3.12-.5l5.88 1.92-1.92-5.88c.32-.98.5-2.03.5-3.12 0-5.52-4.48-10-10-10z"/>
+          <!-- Modern AI Assistant Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
           </svg>
         </div>
         <div class="card-text">
@@ -37,8 +38,9 @@
       <div class="card-header">
         <div class="header-content">
           <div class="header-icon">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.09 0 2.14-.18 3.12-.5l5.88 1.92-1.92-5.88c.32-.98.5-2.03.5-3.12 0-5.52-4.48-10-10-10z"/>
+            <!-- Modern AI Assistant Icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
             </svg>
           </div>
           <div class="header-text">
@@ -48,8 +50,9 @@
         </div>
 
         <button class="minimize-btn" @click="minimizeWidget">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M19 13H5v-2h14v2z"/>
+          <!-- Modern Minimize Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
           </svg>
         </button>
       </div>
@@ -198,30 +201,25 @@ onMounted(() => {
   background: linear-gradient(135deg, #3b82f6 0%, #1e40af 35%, #7c3aed 100%);
   border-radius: 20px;
   padding: 28px 24px;
-  box-shadow:
-    0 10px 40px rgba(59, 130, 246, 0.25),
-    0 4px 20px rgba(124, 58, 237, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.25s ease;
   width: 280px;
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
   height: 180px;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   overflow: hidden;
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .minimized-card:hover {
-  transform: translateY(-4px) scale(1.02);
-  box-shadow:
-    0 20px 60px rgba(59, 130, 246, 0.35),
-    0 8px 30px rgba(124, 58, 237, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 35%, #8b5cf6 100%);
+  transform: translateY(-2px) translateZ(0);
+  box-shadow: 0 12px 30px rgba(59, 130, 246, 0.2);
 }
 
 .minimized-card::before {
@@ -236,28 +234,6 @@ onMounted(() => {
   pointer-events: none;
 }
 
-.minimized-card::after {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.05), transparent);
-  transform: rotate(45deg);
-  transition: all 0.6s ease;
-  opacity: 0;
-}
-
-.minimized-card:hover::after {
-  opacity: 1;
-  animation: shimmer 1.5s ease-in-out;
-}
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
-  100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
-}
 
 .card-content {
   display: flex;
@@ -280,15 +256,12 @@ onMounted(() => {
   color: white;
   flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   margin-bottom: 4px;
 }
 
 .minimized-card:hover .chat-icon {
-  transform: scale(1.1);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.15) 100%);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  transform: scale(1.05);
 }
 
 .chat-icon svg {
@@ -331,10 +304,8 @@ onMounted(() => {
   background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.3);
-  box-shadow:
-    0 0 20px rgba(16, 185, 129, 0.4),
-    0 0 40px rgba(16, 185, 129, 0.2);
-  animation: modernPulse 2.5s infinite ease-in-out;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+  animation: simplePulse 2s infinite ease-in-out;
   z-index: 2;
 }
 
@@ -350,20 +321,12 @@ onMounted(() => {
   animation: pulseRing 2.5s infinite ease-in-out;
 }
 
-@keyframes modernPulse {
+@keyframes simplePulse {
   0%, 100% {
-    transform: scale(1);
     opacity: 1;
-    box-shadow:
-      0 0 20px rgba(16, 185, 129, 0.4),
-      0 0 40px rgba(16, 185, 129, 0.2);
   }
   50% {
-    transform: scale(1.1);
-    opacity: 0.9;
-    box-shadow:
-      0 0 30px rgba(16, 185, 129, 0.6),
-      0 0 60px rgba(16, 185, 129, 0.3);
+    opacity: 0.7;
   }
 }
 
@@ -407,12 +370,13 @@ onMounted(() => {
 
 /* Expanded Card - Modern Popup Design */
 .expanded-card {
-  background: white;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
   border-radius: 24px;
   box-shadow:
-    0 40px 100px rgba(0, 0, 0, 0.15),
-    0 20px 50px rgba(0, 0, 0, 0.1),
-    0 10px 25px rgba(0, 0, 0, 0.05);
+    0 25px 60px rgba(0, 0, 0, 0.08),
+    0 15px 35px rgba(0, 0, 0, 0.05),
+    0 8px 20px rgba(0, 0, 0, 0.03);
   width: 90vw;
   height: 85vh;
   max-width: 1400px;
@@ -422,8 +386,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  animation: expandPopup 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: expandPopup 0.3s ease-out;
   position: relative;
 }
 
@@ -538,13 +501,13 @@ onMounted(() => {
 
 .content-panel {
   flex: 0 0 65%;
-  border-right: 1px solid #e5e7eb;
   overflow-y: auto;
+  background: rgba(255, 255, 255, 0.9);
 }
 
 .chat-panel {
   flex: 0 0 35%;
-  background: #f9fafb;
+  background: rgba(249, 250, 251, 0.9);
 }
 
 /* Mobile Content */
@@ -561,13 +524,12 @@ onMounted(() => {
 }
 
 .chat-section {
-  background: #f9fafb;
+  background: rgba(249, 250, 251, 0.9);
 }
 
 .mobile-toggle {
   display: flex;
-  border-top: 1px solid #e5e7eb;
-  background: white;
+  background: rgba(255, 255, 255, 0.9);
 }
 
 .mobile-toggle button {
@@ -648,7 +610,6 @@ onMounted(() => {
   .content-panel {
     width: 100%;
     border-right: none;
-    border-bottom: 1px solid #e5e7eb;
     height: 35%;
   }
 

@@ -1,13 +1,13 @@
 <template>
-  <div class="content-panel h-full flex flex-col bg-white modern-typography">
+  <div class="content-panel h-full flex flex-col bg-white/90 backdrop-blur-md modern-typography">
     <!-- Header -->
-    <div class="content-header px-4 py-3 border-b border-gray-200 bg-gray-50">
+    <div class="content-header px-4 py-3 border-b border-gray-200/30 glass-morphism backdrop-blur-md">
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-2">
           <button
             v-if="contentStore.canGoBack"
             @click="contentStore.goBack()"
-            class="p-1 text-gray-400 hover:text-gray-600 rounded"
+            class="p-2 text-gray-500 hover:text-primary-600 rounded-lg hover:bg-white/20 transition-all duration-300 backdrop-blur-sm border border-white/10"
             title="Go back"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -30,7 +30,7 @@
           <button
             v-if="contentStore.currentItem && canDownload"
             @click="downloadContent"
-            class="p-1 text-gray-400 hover:text-gray-600 rounded"
+            class="p-2 text-gray-500 hover:text-primary-600 rounded-lg hover:bg-white/20 transition-all duration-300 backdrop-blur-sm border border-white/10"
             title="Download"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -42,7 +42,7 @@
           <button
             v-if="contentStore.currentItem"
             @click="shareContent"
-            class="p-1 text-gray-400 hover:text-gray-600 rounded"
+            class="p-2 text-gray-500 hover:text-primary-600 rounded-lg hover:bg-white/20 transition-all duration-300 backdrop-blur-sm border border-white/10"
             title="Share"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -54,7 +54,7 @@
           <button
             v-if="contentStore.currentItem"
             @click="contentStore.clearContent()"
-            class="p-1 text-gray-400 hover:text-gray-600 rounded"
+            class="p-2 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50/20 transition-all duration-300 backdrop-blur-sm border border-white/10"
             title="Close"
           >
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -89,44 +89,49 @@
         <div class="space-y-6">
           <!-- Welcome Message -->
           <div class="text-center py-8">
-            <div class="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
-              <svg class="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+            <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-primary-100 to-blue-100 rounded-2xl flex items-center justify-center shadow-lg border border-white/20 backdrop-blur-sm">
+              <svg class="w-10 h-10 text-primary-600" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
               </svg>
             </div>
-            <h2 class="text-xl font-semibold text-gray-900 mb-2">{{ business.name }} Resources</h2>
-            <p class="text-gray-600">Browse our resources or ask me to show you specific information</p>
+            <h2 class="text-lg font-semibold text-gray-900 mb-2">{{ business.name }} Resources</h2>
+            <p class="text-sm text-gray-600">Browse our resources or ask me to show you specific information</p>
           </div>
 
 
           <!-- Content Categories -->
-          <div class="space-y-4">
+          <div class="space-y-6">
             <div v-for="category in contentCategories" :key="category.name" class="content-category">
-              <h3 class="font-semibold text-gray-900 mb-3 flex items-center">
-                <component :is="category.icon" class="w-5 h-5 mr-2 text-blue-600" />
+              <h3 class="font-semibold text-gray-900 mb-3 flex items-center text-base">
+                <component :is="category.icon" class="w-5 h-5 mr-2 text-primary-600" />
                 {{ category.name }}
               </h3>
-              <div class="grid gap-3">
+              <div class="bento-grid">
                 <div
-                  v-for="item in category.items"
+                  v-for="(item, index) in category.items"
                   :key="item.id"
                   @click="contentStore.showContent(item)"
-                  class="content-card p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 cursor-pointer transition-all duration-200"
+                  :class="[
+                    'bento-item content-card hover:shadow-deep hover:-translate-y-2 cursor-pointer transition-all duration-500 hover:scale-105 animate-scale-in group',
+                    index === 0 && category.items.length > 3 ? 'bento-item-large' : '',
+                    index === 1 && category.items.length > 2 ? 'bento-item-wide' : ''
+                  ]"
+                  :style="{ animationDelay: `${index * 100}ms` }"
                 >
                   <div class="flex items-start space-x-3">
                     <div class="flex-shrink-0">
                       <component :is="getTypeIcon(item.type)" class="w-5 h-5 text-gray-500" />
                     </div>
                     <div class="flex-1 min-w-0">
-                      <h4 class="font-medium text-gray-900 truncate">{{ item.title }}</h4>
-                      <p v-if="item.description" class="text-sm text-gray-600 mt-1 line-clamp-2">
+                      <h4 class="font-medium text-gray-900 truncate group-hover:text-primary-700 transition-colors text-sm">{{ item.title }}</h4>
+                      <p v-if="item.description" class="text-xs text-gray-600 mt-1 line-clamp-2">
                         {{ item.description }}
                       </p>
                       <div class="flex items-center mt-2 space-x-2">
-                        <span 
-                          v-for="tag in item.tags.slice(0, 2)" 
+                        <span
+                          v-for="tag in item.tags.slice(0, 2)"
                           :key="tag"
-                          class="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-600 rounded"
+                          class="inline-block px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded"
                         >
                           {{ tag }}
                         </span>
@@ -143,18 +148,18 @@
 
           <!-- Popular Content -->
           <div v-if="popularContent.length > 0" class="space-y-3">
-            <h3 class="font-semibold text-gray-900 flex items-center">
-              <svg class="w-5 h-5 mr-2 text-orange-500" fill="currentColor" viewBox="0 0 24 24">
+            <h3 class="font-bold text-gray-900 flex items-center text-lg mb-4">
+              <svg class="w-6 h-6 mr-3 text-orange-500" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.46,13.97L5.82,21L12,17.27Z"/>
               </svg>
               Popular Resources
             </h3>
-            <div class="grid gap-2">
+            <div class="grid-responsive">
               <div
                 v-for="item in popularContent"
                 :key="item.id"
                 @click="contentStore.showContent(item)"
-                class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
+                class="flex items-center space-x-4 p-3 hover:bg-white/30 rounded-xl cursor-pointer transition-all duration-300 glass-morphism border border-white/10 hover:shadow-lg hover:-translate-y-0.5"
               >
                 <component :is="getTypeIcon(item.type)" class="w-4 h-4 text-gray-400" />
                 <span class="text-sm text-gray-700 truncate">{{ item.title }}</span>
@@ -166,14 +171,14 @@
     </div>
 
     <!-- Related Content -->
-    <div v-if="relatedContent.length > 0" class="related-content border-t border-gray-200 p-3 bg-gray-50">
+    <div v-if="relatedContent.length > 0" class="related-content border-t border-gray-200/30 p-3 glass-morphism backdrop-blur-md">
       <h4 class="text-sm font-medium text-gray-700 mb-2">Related Content</h4>
       <div class="space-y-1">
         <div
           v-for="item in relatedContent"
           :key="item.id"
           @click="contentStore.showContent(item)"
-          class="flex items-center space-x-2 p-2 text-sm text-gray-600 hover:text-blue-600 hover:bg-white rounded cursor-pointer transition-colors"
+          class="flex items-center space-x-3 p-3 text-sm text-gray-600 hover:text-primary-600 hover:bg-white/50 rounded-xl cursor-pointer transition-all duration-300 backdrop-blur-sm border border-white/10 hover:shadow-md"
         >
           <component :is="getTypeIcon(item.type)" class="w-4 h-4" />
           <span class="truncate">{{ item.title }}</span>
@@ -182,12 +187,12 @@
     </div>
 
     <!-- Calendar Footer -->
-    <div class="calendar-footer border-t border-gray-200 bg-gray-50 p-3">
+    <div class="calendar-footer border-t border-gray-200/30 glass-morphism p-3 backdrop-blur-md shadow-glass">
       <div class="grid grid-cols-2 gap-2">
         <!-- Schedule Meeting Button -->
         <button
           @click="openMeetingScheduler"
-          class="footer-btn bg-blue-600 hover:bg-blue-700 text-white"
+          class="footer-btn bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white shadow-lg hover:shadow-xl"
         >
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
             <path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"/>
@@ -198,7 +203,7 @@
         <!-- Open Calendar Button -->
         <button
           @click="openOSCalendarApp"
-          class="footer-btn bg-green-600 hover:bg-green-700 text-white"
+          class="footer-btn bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-lg hover:shadow-xl"
         >
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"/>
@@ -211,23 +216,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, h, onMounted } from 'vue'
+import { computed, h, onMounted, defineAsyncComponent } from 'vue'
 import { useContentStore } from '@/stores/content'
 import { openOSCalendar } from '@/utils/calendarUtils'
 import type { BusinessConfig, ContentItem } from '@/types'
 
-// Content components
-import PDFViewer from './PDFViewer.vue'
-import VideoPlayer from './VideoPlayer.vue'
-import ImageViewer from './ImageViewer.vue'
-import FormDisplay from './FormDisplay.vue'
-import CalculatorWidget from './CalculatorWidget.vue'
-import BookingWidget from './BookingWidget.vue'
-import WebsiteViewer from './WebsiteViewer.vue'
-import LiveContentViewer from './LiveContentViewer.vue'
-import ProductCategoryViewer from './ProductCategoryViewer.vue'
-import TraderCard from './TraderCard.vue'
-import TraderSearchResults from './TraderSearchResults.vue'
+// Lazy-loaded content components for better performance
+const PDFViewer = defineAsyncComponent(() => import('./PDFViewer.vue'))
+const VideoPlayer = defineAsyncComponent(() => import('./VideoPlayer.vue'))
+const ImageViewer = defineAsyncComponent(() => import('./ImageViewer.vue'))
+const FormDisplay = defineAsyncComponent(() => import('./FormDisplay.vue'))
+const CalculatorWidget = defineAsyncComponent(() => import('./CalculatorWidget.vue'))
+const BookingWidget = defineAsyncComponent(() => import('./BookingWidget.vue'))
+const WebsiteViewer = defineAsyncComponent(() => import('./WebsiteViewer.vue'))
+const LiveContentViewer = defineAsyncComponent(() => import('./LiveContentViewer.vue'))
+const ProductCategoryViewer = defineAsyncComponent(() => import('./ProductCategoryViewer.vue'))
+const TraderCard = defineAsyncComponent(() => import('./TraderCard.vue'))
+const TraderSearchResults = defineAsyncComponent(() => import('./TraderSearchResults.vue'))
 
 interface Props {
   business: BusinessConfig
@@ -481,8 +486,77 @@ onMounted(() => {
 }
 
 .content-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.content-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.content-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: left 0.5s;
+}
+
+.content-card:hover::before {
+  left: 100%;
+}
+
+/* Enhanced Bento Grid Responsive Behavior */
+@media (max-width: 768px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .bento-item-large,
+  .bento-item-wide,
+  .bento-item-tall {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .bento-item-large {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+}
+
+/* Bento Item Hover Effects */
+.bento-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.bento-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.bento-item:hover::after {
+  opacity: 1;
 }
 
 .line-clamp-2 {

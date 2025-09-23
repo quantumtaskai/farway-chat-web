@@ -14,8 +14,8 @@
       <!-- Message Content -->
       <div class="message-content max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg">
         <!-- Message Bubble -->
-        <div 
-          class="px-4 py-3 rounded-2xl shadow-sm"
+        <div
+          class="px-5 py-4 rounded-2xl shadow-glass transition-all duration-300 hover:shadow-deep hover:-translate-y-0.5"
           :class="bubbleClasses"
         >
 
@@ -30,7 +30,7 @@
               v-for="attachment in message.attachments"
               :key="attachment.id"
               @click="viewAttachment(attachment)"
-              class="flex items-center space-x-2 p-2 bg-black/5 rounded-lg cursor-pointer hover:bg-black/10 transition-colors"
+              class="flex items-center space-x-3 p-3 glass-morphism rounded-xl cursor-pointer hover:bg-white/30 transition-all duration-300 border border-white/20 hover:shadow-lg hover:-translate-y-0.5"
             >
               <div class="flex-shrink-0">
                 <component :is="getAttachmentIcon(attachment.type)" class="w-4 h-4" />
@@ -64,7 +64,7 @@
           <button
             v-if="message.role === 'assistant' && business.settings.enableVoice"
             @click="speakMessage"
-            class="p-1 text-gray-400 hover:text-gray-600 rounded"
+            class="p-2 text-gray-400 hover:text-primary-600 rounded-lg hover:bg-white/20 transition-all duration-300 backdrop-blur-sm border border-white/10 hover:shadow-lg"
             title="Speak this message"
           >
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -75,7 +75,7 @@
           <!-- Copy Button -->
           <button
             @click="copyMessage"
-            class="p-1 text-gray-400 hover:text-gray-600 rounded"
+            class="p-2 text-gray-400 hover:text-primary-600 rounded-lg hover:bg-white/20 transition-all duration-300 backdrop-blur-sm border border-white/10 hover:shadow-lg"
             title="Copy message"
           >
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -124,9 +124,9 @@ const flexDirection = computed(() => ({
 
 const avatarClasses = computed(() => {
   if (isUser.value) {
-    return 'bg-blue-500'
+    return 'bg-gradient-to-br from-primary-500 to-primary-600 shadow-lg'
   }
-  return 'bg-gradient-to-br from-purple-500 to-blue-600'
+  return 'bg-gradient-to-br from-purple-500 via-blue-500 to-indigo-600 shadow-lg animate-float'
 })
 
 const avatarText = computed(() => {
@@ -137,10 +137,10 @@ const avatarText = computed(() => {
 })
 
 const bubbleClasses = computed(() => ({
-  'bg-blue-500 text-white': isUser.value,
-  'bg-white border border-gray-200 text-gray-900': isAssistant.value,
-  'rounded-br-md': isUser.value,
-  'rounded-bl-md': isAssistant.value
+  'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-glow-sm': isUser.value,
+  'glass-morphism border border-white/20 text-gray-800 backdrop-blur-md': isAssistant.value,
+  'rounded-br-lg': isUser.value,
+  'rounded-bl-lg': isAssistant.value
 }))
 
 const textClasses = computed(() => ({
