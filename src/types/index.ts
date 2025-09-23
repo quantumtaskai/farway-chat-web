@@ -140,6 +140,7 @@ export interface ChatState {
   messages: Message[]
   isTyping: boolean
   isListening: boolean
+  isMuted: boolean
   currentContent: ContentItem | null
   sessionId: string
 }
@@ -231,3 +232,6 @@ export interface EnhancedKnowledgeItem extends KnowledgeItem {
   isFromWebsite?: boolean
   lastUpdated?: Date
 }
+
+// Re-export calendar types
+export * from './calendar'

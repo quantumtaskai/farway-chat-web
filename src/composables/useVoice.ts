@@ -12,6 +12,7 @@ export function useVoice() {
   const isSupported = ref(false)
   const isListening = ref(false)
   const isSpeaking = ref(false)
+  const isMuted = ref(false)
   
   // Speech Recognition
   let recognition: SpeechRecognition | null = null
@@ -144,6 +145,12 @@ export function useVoice() {
         reject(new Error('Speech synthesis not supported'))
         return
       }
+
+      // Skip speaking if muted
+      if (isMuted.value) {
+        resolve()
+        return
+      }
       
       // Cancel any ongoing speech
       synthesis.cancel()
@@ -185,6 +192,20 @@ export function useVoice() {
       synthesis.cancel()
       isSpeaking.value = false
     }
+  }
+
+  // Mute controls
+  function setMuted(muted: boolean) {
+    isMuted.value = muted
+    // Stop speaking if currently speaking and being muted
+    if (muted && isSpeaking.value) {
+      stopSpeaking()
+    }
+  }
+
+  function toggleMute() {
+    setMuted(!isMuted.value)
+    return isMuted.value
   }
   
   // Get available voices
@@ -234,20 +255,25 @@ export function useVoice() {
     isSupported,
     isListening,
     isSpeaking,
-    
+    isMuted,
+
     // Speech-to-Text
     startListening,
     stopListening,
-    
+
     // Text-to-Speech
     speak,
     stopSpeaking,
-    
+
+    // Mute controls
+    setMuted,
+    toggleMute,
+
     // Voice management
     getVoices,
     setVoice,
     getPreferredVoice,
-    
+
     // Cleanup
     cleanup
   }

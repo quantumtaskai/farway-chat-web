@@ -1,6 +1,51 @@
 <template>
   <div class="website-viewer h-full flex flex-col bg-gray-50">
-    <div class="flex-1 flex items-center justify-center p-4">
+    <!-- Toggle Controls -->
+    <div class="bg-white border-b border-gray-200 p-3">
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-2">
+          <span class="text-sm font-medium text-gray-700">Display mode:</span>
+          <div class="flex bg-gray-100 rounded-lg p-1">
+            <button
+              @click="displayMode = 'preview'"
+              :class="displayModeClasses('preview')"
+              class="px-3 py-1 text-xs rounded transition-colors"
+            >
+              Preview
+            </button>
+            <button
+              @click="displayMode = 'live'"
+              :class="displayModeClasses('live')"
+              class="px-3 py-1 text-xs rounded transition-colors"
+            >
+              Live Page
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Website Display -->
+    <div v-if="displayMode === 'live' && content.url" class="flex-1 flex items-center justify-center p-4">
+      <div class="text-center max-w-sm">
+        <div class="w-12 h-12 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"/>
+          </svg>
+        </div>
+        <h4 class="font-medium text-gray-900 mb-2">Live view not available</h4>
+        <p class="text-sm text-gray-600 mb-4">Use the button below to visit the full page</p>
+        <button
+          @click="openWebsite"
+          class="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
+        >
+          Open {{ content.title }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Original Preview Display -->
+    <div v-else class="flex-1 flex items-center justify-center p-4">
       <div class="w-full max-w-4xl">
         <div v-if="content.url" class="bg-white rounded-lg overflow-hidden shadow-lg">
           <!-- Website Preview Header -->
@@ -55,6 +100,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref, computed } from 'vue'
 import type { ContentItem, BusinessConfig } from '@/types'
 
 interface Props {
@@ -63,6 +109,17 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+
+// State
+const displayMode = ref<'preview' | 'live'>('preview')
+
+// Computed
+const displayModeClasses = computed(() => {
+  return (mode: 'preview' | 'live') => ({
+    'bg-white text-gray-900 shadow-sm': displayMode.value === mode,
+    'text-gray-600 hover:text-gray-900': displayMode.value !== mode
+  })
+})
 
 function openWebsite() {
   if (props.content.url) {

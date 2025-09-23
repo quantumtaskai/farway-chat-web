@@ -98,6 +98,7 @@
             <p class="text-gray-600">Browse our resources or ask me to show you specific information</p>
           </div>
 
+
           <!-- Content Categories -->
           <div class="space-y-4">
             <div v-for="category in contentCategories" :key="category.name" class="content-category">
@@ -179,12 +180,40 @@
         </div>
       </div>
     </div>
+
+    <!-- Calendar Footer -->
+    <div class="calendar-footer border-t border-gray-200 bg-gray-50 p-3">
+      <div class="grid grid-cols-2 gap-2">
+        <!-- Schedule Meeting Button -->
+        <button
+          @click="openMeetingScheduler"
+          class="footer-btn bg-blue-600 hover:bg-blue-700 text-white"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"/>
+          </svg>
+          <span class="text-sm font-medium">Schedule</span>
+        </button>
+
+        <!-- Open Calendar Button -->
+        <button
+          @click="openOSCalendarApp"
+          class="footer-btn bg-green-600 hover:bg-green-700 text-white"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"/>
+          </svg>
+          <span class="text-sm font-medium">Calendar</span>
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, h, onMounted } from 'vue'
 import { useContentStore } from '@/stores/content'
+import { openOSCalendar } from '@/utils/calendarUtils'
 import type { BusinessConfig, ContentItem } from '@/types'
 
 // Content components
@@ -195,6 +224,8 @@ import FormDisplay from './FormDisplay.vue'
 import CalculatorWidget from './CalculatorWidget.vue'
 import BookingWidget from './BookingWidget.vue'
 import WebsiteViewer from './WebsiteViewer.vue'
+import LiveContentViewer from './LiveContentViewer.vue'
+import ProductCategoryViewer from './ProductCategoryViewer.vue'
 import TraderCard from './TraderCard.vue'
 import TraderSearchResults from './TraderSearchResults.vue'
 
@@ -305,9 +336,15 @@ function getTypeIcon(type: string) {
     ]),
     'trader-search': () => h('svg', { fill: 'currentColor', viewBox: '0 0 24 24' }, [
       h('path', { d: 'M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z' })
+    ]),
+    'live-content': () => h('svg', { fill: 'currentColor', viewBox: '0 0 24 24' }, [
+      h('path', { d: 'M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12,6A6,6 0 0,0 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12A6,6 0 0,0 12,6M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8Z' })
+    ]),
+    'product-category': () => h('svg', { fill: 'currentColor', viewBox: '0 0 24 24' }, [
+      h('path', { d: 'M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z' })
     ])
   }
-  
+
   return iconMap[type as keyof typeof iconMap] || iconMap.pdf
 }
 
@@ -320,6 +357,8 @@ function getContentComponent(type: string) {
     calculator: CalculatorWidget,
     booking: BookingWidget,
     website: WebsiteViewer,
+    'live-content': LiveContentViewer,
+    'product-category': ProductCategoryViewer,
     trader: TraderCard,
     'trader-search': TraderSearchResults
   }
@@ -350,6 +389,32 @@ function shareContent() {
     const shareText = `${contentStore.currentItem.title}\n${contentStore.currentItem.description || ''}\n${contentStore.currentItem.url || window.location.href}`
     navigator.clipboard.writeText(shareText)
   }
+}
+
+// Calendar footer methods
+function openMeetingScheduler() {
+  // Find the meeting scheduler content item
+  const meetingScheduler = props.business.content.find(item => item.id === 'schedule-meeting')
+  if (meetingScheduler) {
+    // Show the meeting scheduler in the content panel
+    contentStore.showContent(meetingScheduler)
+
+    // Track analytics event
+    window.dispatchEvent(new CustomEvent('analytics-event', {
+      detail: {
+        type: 'footer_schedule_clicked',
+        data: {
+          contentId: 'schedule-meeting',
+          business: props.business.name
+        }
+      }
+    }))
+  }
+}
+
+function openOSCalendarApp() {
+  // Open the user's default OS calendar app
+  openOSCalendar()
 }
 
 onMounted(() => {
@@ -439,5 +504,36 @@ onMounted(() => {
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+/* Calendar Footer Styles */
+.calendar-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+}
+
+.footer-btn {
+  @apply flex items-center justify-center space-x-2 py-3 px-4 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+}
+
+.footer-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.footer-btn:active {
+  transform: translateY(0);
+}
+
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  .footer-btn {
+    @apply py-2 px-3 text-xs;
+  }
+
+  .footer-btn svg {
+    @apply w-3 h-3;
+  }
 }
 </style>

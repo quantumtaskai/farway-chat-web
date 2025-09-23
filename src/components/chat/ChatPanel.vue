@@ -77,6 +77,23 @@
           </svg>
         </button>
 
+        <!-- Mute Button -->
+        <button
+          @click="toggleMuteAgent"
+          :disabled="!voiceSupported"
+          class="flex-shrink-0 p-3 rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          :class="muteButtonClasses"
+          :title="muteButtonTitle"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <!-- Speaker On Icon -->
+            <path v-if="!isMuted" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            <!-- Speaker Off (Muted) Icon -->
+            <path v-if="isMuted" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+          </svg>
+        </button>
+
+
         <!-- Text Input -->
         <div class="flex-1 relative">
           <textarea
@@ -126,7 +143,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useChatStore } from '@/stores/chat'
+import { useContentStore } from '@/stores/content'
 import { useVoice } from '@/composables/useVoice'
+import { openOSCalendar } from '@/utils/calendarUtils'
 import type { BusinessConfig } from '@/types'
 import MessageBubble from './MessageBubble.vue'
 
@@ -143,12 +162,15 @@ const emit = defineEmits<{
 }>()
 
 const chatStore = useChatStore()
-const { 
-  isSupported: voiceSupported, 
-  isListening, 
-  startListening, 
+const contentStore = useContentStore()
+const {
+  isSupported: voiceSupported,
+  isListening,
+  isMuted,
+  startListening,
   stopListening,
-  speak
+  speak,
+  toggleMute
 } = useVoice()
 
 // Refs
@@ -162,7 +184,7 @@ const showQuickActions = ref(true)
 // Quick action suggestions
 const quickActions = computed(() => [
   { id: 'services', label: 'What FMCG products do you trade?', message: 'What FMCG products do you trade?' },
-  { id: 'pricing', label: 'Trading partnerships', message: 'How do your trading partnerships work?' },
+  { id: 'meeting', label: 'Schedule Meeting', message: 'Can I schedule a meeting?' },
   { id: 'contact', label: 'Connect with traders', message: 'Can you help me connect with traders?' },
   { id: 'demo', label: 'Find textile exporters in Turkey', message: 'Find textile exporters in Turkey' },
 ])
@@ -191,11 +213,23 @@ const voiceButtonTitle = computed(() => {
   return chatStore.isListening ? 'Stop listening' : 'Start voice input'
 })
 
+const muteButtonClasses = computed(() => ({
+  'bg-red-500 text-white shadow-lg': isMuted.value,
+  'bg-gray-500 text-white hover:bg-gray-600': !isMuted.value && voiceSupported.value,
+  'bg-gray-300 text-gray-500 cursor-not-allowed': !voiceSupported.value
+}))
+
+const muteButtonTitle = computed(() => {
+  if (!voiceSupported.value) return 'Voice not supported'
+  return isMuted.value ? 'Unmute agent voice' : 'Mute agent voice'
+})
+
 const statusText = computed(() => {
   if (chatStore.isTyping) return 'AI is typing...'
   if (chatStore.isListening) return 'Listening for your voice...'
   if (!voiceSupported.value) return 'Voice input not available in this browser'
-  return `Powered by QuantumTask® AI Assistant`
+  if (isMuted.value) return 'Agent voice is muted - text responses only'
+  return `Powered by QuantumTask AI Assistant`
 })
 
 // Methods
@@ -240,18 +274,49 @@ async function sendMessage() {
 
   // Emit chat started for widget expansion
   emit('chatStarted')
-  
+
   await chatStore.sendMessage(message)
-  
-  // Speak the AI response if voice is enabled
-  if (props.business.settings.enableVoice) {
+
+  // Speak the AI response if voice is enabled and not muted
+  if (props.business.settings.enableVoice && !isMuted.value) {
     const lastMessage = chatStore.lastMessage
     if (lastMessage && lastMessage.role === 'assistant') {
       speak(lastMessage.content)
     }
   }
-  
+
   scrollToBottom()
+}
+
+function toggleMuteAgent() {
+  if (!voiceSupported.value) return
+  const newMuteState = toggleMute()
+  chatStore.setMuted(newMuteState)
+}
+
+function openMeetingScheduler() {
+  // Find the meeting scheduler content item
+  const meetingScheduler = props.business.content.find(item => item.id === 'schedule-meeting')
+  if (meetingScheduler) {
+    // Show the meeting scheduler in the content panel
+    contentStore.showContent(meetingScheduler)
+
+    // Track analytics event
+    window.dispatchEvent(new CustomEvent('analytics-event', {
+      detail: {
+        type: 'calendar_button_clicked',
+        data: {
+          contentId: 'schedule-meeting',
+          business: props.business.name
+        }
+      }
+    }))
+  }
+}
+
+function openOSCalendarApp() {
+  // Open the user's default OS calendar app
+  openOSCalendar()
 }
 
 function sendQuickAction(message: string) {

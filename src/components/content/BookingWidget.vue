@@ -28,16 +28,49 @@
 
           <!-- Date Selection -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
+            <label class="block text-sm font-medium text-gray-700 mb-3">
               Preferred Date
             </label>
-            <input
-              v-model="selectedDate"
-              type="date"
-              :min="minDate"
-              :max="maxDate"
-              class="input-field"
-            />
+
+            <!-- Calendar Toggle Buttons -->
+            <div class="flex items-center space-x-2 mb-3">
+              <button
+                @click="showCalendar = true"
+                :class="showCalendar ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'"
+                class="px-3 py-1 text-sm rounded-md transition-colors"
+              >
+                📅 Calendar
+              </button>
+              <button
+                @click="showCalendar = false"
+                :class="!showCalendar ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'"
+                class="px-3 py-1 text-sm rounded-md transition-colors"
+              >
+                📝 Date Input
+              </button>
+            </div>
+
+            <!-- Calendar Picker -->
+            <div v-if="showCalendar" class="mb-4">
+              <CalendarPicker
+                v-model="selectedDateObject"
+                :min-date="minDateObject"
+                :max-date="maxDateObject"
+                @date-selected="onDateSelected"
+              />
+            </div>
+
+            <!-- Traditional Date Input -->
+            <div v-else>
+              <input
+                v-model="selectedDate"
+                type="date"
+                :min="minDate"
+                :max="maxDate"
+                class="input-field"
+                @change="onDateInputChange"
+              />
+            </div>
           </div>
 
           <!-- Time Selection -->
@@ -143,16 +176,28 @@
         </div>
 
         <!-- Success Message -->
-        <div v-if="showSuccess" class="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
-          <div class="flex items-center">
-            <svg class="w-5 h-5 text-green-600 mr-2" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-            </svg>
-            <div>
-              <p class="text-green-800 font-medium">Appointment Booked!</p>
-              <p class="text-green-700 text-sm">We'll send you a confirmation email shortly.</p>
+        <div v-if="showSuccess" class="mt-4 space-y-4">
+          <div class="p-4 bg-green-50 border border-green-200 rounded-lg">
+            <div class="flex items-center">
+              <svg class="w-5 h-5 text-green-600 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+              </svg>
+              <div>
+                <p class="text-green-800 font-medium">Appointment Booked!</p>
+                <p class="text-green-700 text-sm">We'll send you a confirmation email shortly.</p>
+              </div>
             </div>
           </div>
+
+          <!-- Add to Calendar Buttons -->
+          <AddToCalendarButtons
+            v-if="selectedService && selectedDate && selectedTime"
+            :service="selectedService"
+            :date="selectedDate"
+            :time="selectedTime"
+            :contact-info="contactInfo"
+            :business-name="business.name"
+          />
         </div>
       </div>
     </div>
@@ -162,6 +207,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { ContentItem, BusinessConfig } from '@/types'
+import CalendarPicker from '@/components/ui/CalendarPicker.vue'
+import AddToCalendarButtons from '@/components/ui/AddToCalendarButtons.vue'
 
 interface Props {
   content: ContentItem
@@ -175,6 +222,10 @@ const selectedDate = ref('')
 const selectedTime = ref('')
 const isBooking = ref(false)
 const showSuccess = ref(false)
+
+// Calendar-specific state
+const showCalendar = ref(true) // Default to calendar view
+const selectedDateObject = ref<Date | null>(null)
 
 const contactInfo = ref({
   name: '',
@@ -204,6 +255,19 @@ const maxDate = computed(() => {
   return maxDate.toISOString().split('T')[0]
 })
 
+// Calendar-specific computed properties
+const minDateObject = computed(() => {
+  const tomorrow = new Date()
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  return tomorrow
+})
+
+const maxDateObject = computed(() => {
+  const maxDate = new Date()
+  maxDate.setDate(maxDate.getDate() + 60)
+  return maxDate
+})
+
 const availableTimes = computed(() => {
   // Generate available time slots (9 AM to 5 PM)
   const times = []
@@ -221,6 +285,25 @@ const canBook = computed(() => {
          contactInfo.value.name && 
          contactInfo.value.email
 })
+
+// Calendar event handlers
+function onDateSelected(date: Date) {
+  selectedDateObject.value = date
+  // Update the string date for backward compatibility
+  selectedDate.value = date.toISOString().split('T')[0]
+  // Clear selected time when date changes
+  selectedTime.value = ''
+}
+
+function onDateInputChange() {
+  if (selectedDate.value) {
+    selectedDateObject.value = new Date(selectedDate.value)
+    // Clear selected time when date changes
+    selectedTime.value = ''
+  } else {
+    selectedDateObject.value = null
+  }
+}
 
 function formatDate(dateString: string): string {
   const date = new Date(dateString)

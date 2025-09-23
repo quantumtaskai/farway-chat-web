@@ -413,12 +413,12 @@ onMounted(() => {
     0 40px 100px rgba(0, 0, 0, 0.15),
     0 20px 50px rgba(0, 0, 0, 0.1),
     0 10px 25px rgba(0, 0, 0, 0.05);
-  width: 80vw;
-  height: 75vh;
-  max-width: 1200px;
-  min-width: 900px;
-  max-height: 800px;
-  min-height: 600px;
+  width: 90vw;
+  height: 85vh;
+  max-width: 1400px;
+  min-width: 1000px;
+  max-height: 900px;
+  min-height: 700px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -537,13 +537,13 @@ onMounted(() => {
 }
 
 .content-panel {
-  flex: 0 0 70%;
+  flex: 0 0 65%;
   border-right: 1px solid #e5e7eb;
   overflow-y: auto;
 }
 
 .chat-panel {
-  flex: 0 0 30%;
+  flex: 0 0 35%;
   background: #f9fafb;
 }
 
@@ -629,9 +629,9 @@ onMounted(() => {
     bottom: 0;
     left: 0;
     right: 0;
-    top: 10%;
+    top: 5%;
     width: 100vw;
-    height: 90vh;
+    height: 95vh;
     border-radius: 16px 16px 0 0;
     max-height: none;
     animation: expandCardMobile 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -649,11 +649,11 @@ onMounted(() => {
     width: 100%;
     border-right: none;
     border-bottom: 1px solid #e5e7eb;
-    height: 40%;
+    height: 35%;
   }
 
   .chat-panel {
-    height: 60%;
+    height: 65%;
   }
 
   @keyframes expandCardMobile {

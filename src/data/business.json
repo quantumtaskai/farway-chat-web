@@ -1,6 +1,6 @@
 {
   "id": "farway-company",
-  "name": "FAR WAY®",
+  "name": "FAR WAY",
   "description": "Global FMCG import, export, and distribution company established in 2001. Trusted leader operating in 40+ countries with 500+ global brands, specializing in beverages, confectionaries, snacks, cleaning & household, personal care, and beauty equipment.",
   "industry": "FMCG Import/Export/Distribution",
   "website": "https://farwaycompany.com",
@@ -8,7 +8,7 @@
     "primaryColor": "#4260C6",
     "secondaryColor": "#1A2754",
     "accentColor": "#FECD29",
-    "logo": "/logos/farway-logo.svg",
+    "logo": "/images/company/farway-logo.png",
     "font": "Inter"
   },
   "scrapingConfig": {
@@ -26,17 +26,26 @@
   },
   "content": [
     {
-      "id": "company-overview",
-      "type": "website",
-      "title": "About Far Way Company",
-      "description": "Learn about our 23+ years in FMCG import/export business",
+      "id": "homepage-overview",
+      "type": "live-content",
+      "title": "Far Way Company Homepage",
+      "description": "Live overview of our homepage with key statistics and services",
       "url": "https://farwaycompany.com",
-      "tags": ["overview", "company", "about", "fmcg"],
+      "tags": ["homepage", "overview", "company", "statistics", "live"],
+      "category": "company"
+    },
+    {
+      "id": "company-overview",
+      "type": "live-content",
+      "title": "About Far Way Company",
+      "description": "Live extracted content from our company information page",
+      "url": "https://farwaycompany.com/about-us/",
+      "tags": ["overview", "company", "about", "live"],
       "category": "company"
     },
     {
       "id": "product-categories",
-      "type": "website",
+      "type": "product-category",
       "title": "Product Categories",
       "description": "Explore our diverse range of FMCG products across multiple categories",
       "url": "https://farwaycompany.com",
@@ -62,6 +71,26 @@
         ]
       },
       "tags": ["contact", "form", "business", "import", "export"],
+      "category": "contact"
+    },
+    {
+      "id": "schedule-meeting",
+      "type": "booking",
+      "title": "Schedule Business Meeting",
+      "description": "Book a meeting with our trade experts to discuss your FMCG import/export needs",
+      "data": {
+        "services": [
+          "Product Sourcing Consultation",
+          "Export/Import Strategy Meeting",
+          "Market Entry Discussion",
+          "Partnership Opportunities",
+          "Private Label Services",
+          "Quality Assurance Review",
+          "Supply Chain Planning",
+          "Pricing and Terms Discussion"
+        ]
+      },
+      "tags": ["meeting", "consultation", "appointment", "business", "trade"],
       "category": "contact"
     },
     {
@@ -210,6 +239,38 @@
       "answer": "I can show you spice traders from our network! We have traders specializing in whole spices across multiple countries. Let me search our database for spice traders and present you with detailed profiles including their contact information and business details.",
       "tags": ["spice", "traders", "food", "import", "export"],
       "contentIds": ["trader-search"],
+      "priority": 7
+    },
+    {
+      "id": "kb-17",
+      "question": "Can I schedule a meeting?",
+      "answer": "Absolutely! I can help you schedule a business meeting with our trade experts. We offer various types of consultations including product sourcing, export/import strategy, market entry discussions, and partnership opportunities. You can book a meeting at your preferred time during our business hours.",
+      "tags": ["meeting", "schedule", "appointment", "consultation", "book"],
+      "contentIds": ["schedule-meeting"],
+      "priority": 9
+    },
+    {
+      "id": "kb-18",
+      "question": "Book an appointment",
+      "answer": "I'd be happy to help you book an appointment with our team. We offer consultations for product sourcing, export/import strategy, market entry planning, and more. Let me show you our meeting scheduler where you can select your preferred service, date, and time.",
+      "tags": ["appointment", "book", "meeting", "schedule", "consultation"],
+      "contentIds": ["schedule-meeting"],
+      "priority": 9
+    },
+    {
+      "id": "kb-19",
+      "question": "What meeting types do you offer?",
+      "answer": "We offer various business consultations: Product Sourcing Consultation, Export/Import Strategy Meeting, Market Entry Discussion, Partnership Opportunities, Private Label Services, Quality Assurance Review, Supply Chain Planning, and Pricing & Terms Discussion. All meetings are conducted by our experienced trade experts.",
+      "tags": ["meeting", "types", "consultation", "services", "business"],
+      "contentIds": ["schedule-meeting"],
+      "priority": 8
+    },
+    {
+      "id": "kb-20",
+      "question": "When are you available for meetings?",
+      "answer": "We're available for meetings during our business hours: Monday to Friday 9:00 AM - 6:00 PM, Saturday 10:00 AM - 3:00 PM (Dubai time). You can schedule meetings up to 60 days in advance with 30-minute or hourly slots available. Our team will send you a confirmation email with meeting details.",
+      "tags": ["availability", "hours", "meeting", "schedule", "time"],
+      "contentIds": ["schedule-meeting"],
       "priority": 7
     }
   ],
