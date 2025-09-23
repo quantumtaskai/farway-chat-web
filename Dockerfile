@@ -1,6 +1,9 @@
 # Multi-stage build for Vue.js application
 FROM node:18-alpine AS build
 
+# Install build dependencies for native modules
+RUN apk add --no-cache make gcc g++ python3
+
 # Set working directory
 WORKDIR /app
 
