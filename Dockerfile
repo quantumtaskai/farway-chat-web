@@ -2,7 +2,7 @@
 FROM node:18-alpine AS build
 
 # Install build dependencies for native modules
-RUN apk add --no-cache make gcc g++ python3
+RUN apk add --no-cache make gcc g++ python3 autoconf automake libtool nasm
 
 # Set working directory
 WORKDIR /app
